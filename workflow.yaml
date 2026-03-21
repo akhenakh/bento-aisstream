@@ -1,0 +1,26 @@
+input:
+  aisstream:
+    api_key: "${AISSTREAM_API_KEY}" # Accepts environment variables safely
+    bounding_boxes:
+      - min_lat: -90.0
+        min_lon: -180.0
+        max_lat: 90.0
+        max_lon: 180.0
+    filter_message_types:
+      - "PositionReport"
+
+pipeline:
+  processors:
+    # Use standard Bento processors to manipulate your AIS JSON payload! 
+    # Example: we extract ShipName from the MetaData and pair it with latitude/longitude
+    - mapping: |
+        root = {
+          "mmsi": this.Message.PositionReport.UserID,
+          "ship_name": this.MetaData.ShipName | "Unknown",
+          "latitude": this.Message.PositionReport.Latitude,
+          "longitude": this.Message.PositionReport.Longitude,
+        }
+
+output:
+  stdout:
+    codec: lines
